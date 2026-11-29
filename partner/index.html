@@ -4,253 +4,222 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#ffffff">
-<title>KS-PRO 안전 퀴즈</title>
+<title>KS-PRO 외부 협력사 안전 퀴즈</title>
+<link rel="icon" href="../logo.png">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
-<link rel="stylesheet" href="https://hangeul.pstatic.net/hangeul_static/css/nanum-square-round.css">
 <style>
-  /* 레퍼런스: Duolingo(입체 버튼·두꺼운 테두리·진행바·완료 화면), Kahoot(보기별 색과 도형) */
+  /* 레퍼런스: Typeform(한 화면 한 문제, 문제 번호 →, 보기 글자 키 A~D, 선택 시 깜빡임 후 자동 진행, 기본 테마 파랑 #0445AF) */
   :root {
-    --text: #4b4b4b; --strong: #3c3c3c; --muted: #777; --soft: #afafaf;
-    --line: #e5e5e5; --line-strong: #d4d4d4; --bg-alt: #f7f7f7;
-    --blue: #1cb0f6; --blue-dark: #1899d6; --navy: #1e3a8a;
-    --green: #58cc02; --green-dark: #46a302; --green-tint: #d7ffb8;
-    --red: #ff4b4b; --red-dark: #e02e2e; --red-tint: #ffe5e5;
-    --gold: #ffc800; --gold-dark: #cc9f00; --orange: #ff9600;
-    --k-red: #e21b3c; --k-blue: #1368ce; --k-yellow: #d89e00; --k-green: #26890c;
-    --display: "NanumSquareRoundEB", "Pretendard Variable", sans-serif;
-    --bold: "NanumSquareRoundB", "Pretendard Variable", sans-serif;
+    --ac: #0445AF;
+    --ac-10: rgba(4,69,175,.08); --ac-20: rgba(4,69,175,.16); --ac-30: rgba(4,69,175,.3); --ac-60: rgba(4,69,175,.6);
+    --ink: #191919; --text: #3D3D3D; --muted: #737373; --soft: #A3A3A3; --line: #E6E6E6; --bg-alt: #FAFAFA;
+    --ok: #0A7B4A; --ok-bg: #E7F6EE; --bad: #C8102E; --bad-bg: #FDECEE;
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   html, body { margin: 0; background: #fff; }
-  body { font-family: "Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif; color: var(--text); line-height: 1.55; min-height: 100dvh; -webkit-font-smoothing: antialiased; }
+  body { font-family: "Pretendard Variable", Pretendard, -apple-system, system-ui, sans-serif; color: var(--text); line-height: 1.55; min-height: 100dvh; display: flex; flex-direction: column; -webkit-font-smoothing: antialiased; }
   [hidden] { display: none !important; }
   button { font: inherit; }
-  .wrap { max-width: 600px; margin: 0 auto; padding: 0 20px; }
+  .wrap { width: 100%; max-width: 640px; margin: 0 auto; padding: 0 24px; }
+  section:not([hidden]) { flex: 1; }
 
-  /* 입체 버튼 (Duolingo: 블러 없는 아래 그림자, 누르면 내려앉음) */
-  .btn {
-    display: flex; align-items: center; justify-content: center; gap: 8px; width: 100%; min-height: 52px; padding: 13px 20px;
-    font-family: var(--bold); font-size: 17px; letter-spacing: .02em; color: #fff; background: var(--blue);
-    border: 0; border-radius: 16px; box-shadow: 0 4px 0 var(--blue-dark); cursor: pointer; transition: transform .08s, box-shadow .08s, filter .15s;
-  }
-  .btn:hover { filter: brightness(1.05); }
-  .btn:active { transform: translateY(4px); box-shadow: 0 0 0 var(--blue-dark); }
-  .btn:disabled { color: var(--soft); background: var(--line); box-shadow: 0 4px 0 var(--line-strong); cursor: default; filter: none; transform: none; }
-  .btn.green { background: var(--green); box-shadow: 0 4px 0 var(--green-dark); }
-  .btn.green:active { box-shadow: 0 0 0 var(--green-dark); }
-  .btn.ghost { color: var(--blue); background: #fff; border: 2px solid var(--line); box-shadow: 0 4px 0 var(--line); }
-  .btn.ghost:active { box-shadow: 0 0 0 var(--line); }
-  .btn.ghost:disabled { color: var(--line-strong); background: #fff; }
-  .btn:focus-visible, .opt:has(input:focus-visible), .icon-btn:focus-visible { outline: 3px solid var(--blue); outline-offset: 2px; }
+  /* 버튼: Typeform 기본 버튼 (각진 모서리 4px, 굵은 글씨, 엔터 힌트) */
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; padding: 10px 22px;
+    font-size: 18px; font-weight: 700; color: #fff; background: var(--ac); border: 0; border-radius: 4px; cursor: pointer;
+    box-shadow: 0 3px 12px rgba(0,0,0,.1); transition: background .15s, transform .08s; }
+  .btn:hover { background: #033A93; }
+  .btn:active { transform: scale(.98); }
+  .btn:disabled { background: var(--ac-30); box-shadow: none; cursor: default; transform: none; }
+  .btn.block { width: 100%; }
+  .btn.line { color: var(--ac); background: #fff; border: 1px solid var(--ac-60); box-shadow: none; }
+  .btn.line:hover { background: var(--ac-10); }
+  .btn:focus-visible, .opt:has(input:focus-visible), .icon-btn:focus-visible, .nav button:focus-visible, .row-btn:focus-visible { outline: 2px solid var(--ac); outline-offset: 3px; }
+  .enter { font-size: 13px; color: var(--muted); margin-left: 12px; }
+  .enter b { font-weight: 700; }
+  @media (hover: none) { .enter { display: none; } }
   .spinner { width: 20px; height: 20px; border: 3px solid rgba(255,255,255,.45); border-top-color: #fff; border-radius: 50%; animation: spin .7s linear infinite; }
+  .btn.line .spinner { border-color: var(--ac-20); border-top-color: var(--ac); }
   @keyframes spin { to { transform: rotate(360deg); } }
-  .msg { color: var(--red-dark); font-size: 14px; font-weight: 700; min-height: 1.5em; margin: 6px 2px 12px; text-align: center; }
+  .msg { color: var(--bad); font-size: 15px; font-weight: 600; min-height: 1.5em; margin: 8px 0; }
+  .msg:empty { min-height: 0; margin: 0; }
 
-  /* ---------- 로그인 (Duolingo 시작 화면) ---------- */
-  #login .wrap { min-height: 100dvh; display: flex; flex-direction: column; justify-content: center; padding-top: 32px; padding-bottom: 32px; }
-  .mascot { width: 150px; margin: 0 auto 10px; display: block; animation: bob 2.6s ease-in-out infinite; }
-  @keyframes bob { 50% { transform: translateY(-6px); } }
-  .brand { text-align: center; font-family: var(--bold); color: var(--navy); font-size: 14px; letter-spacing: .18em; }
-  .title { text-align: center; font-family: var(--display); color: var(--strong); font-size: 34px; margin: 4px 0 6px; letter-spacing: -0.01em; }
-  .lead { text-align: center; color: var(--muted); font-size: 16px; margin: 0 0 30px; }
-  .field { display: block; margin-bottom: 12px; }
-  .field input {
-    width: 100%; padding: 15px 16px; font: inherit; font-size: 17px; color: var(--strong);
-    background: var(--bg-alt); border: 2px solid var(--line); border-radius: 16px; outline: none; transition: border-color .15s, box-shadow .15s;
-  }
-  .field input::placeholder { color: var(--soft); }
-  .field input:focus { border-color: var(--blue); box-shadow: 0 0 0 3px rgba(28,176,246,.25); background: #fff; }
-  .foot { text-align: center; color: var(--soft); font-size: 13px; margin-top: 26px; }
+  /* 상단 로고 줄 */
+  .brandbar { display: flex; align-items: center; gap: 10px; padding: 22px 0; }
+  .brandbar img { width: 30px; height: auto; }
+  .brandbar span { font-size: 15px; font-weight: 700; color: var(--ink); letter-spacing: .02em; }
+  .brandbar .link { margin-left: auto; }
 
-  /* ---------- 퀴즈 ---------- */
-  .top { position: sticky; top: 0; z-index: 5; background: #fff; display: flex; align-items: center; gap: 14px; padding: 18px 0 14px; }
-  .icon-btn { flex: none; width: 36px; height: 36px; display: grid; place-items: center; border: 0; background: none; color: var(--soft); border-radius: 10px; cursor: pointer; }
-  .icon-btn:hover { color: var(--muted); background: var(--bg-alt); }
-  .bar { flex: 1; height: 16px; background: var(--line); border-radius: 99px; overflow: hidden; }
-  .bar i { position: relative; display: block; height: 100%; width: 0; min-width: 16px; background: var(--green); border-radius: 99px; transition: width .35s cubic-bezier(.34,1.56,.64,1); }
-  .bar i::after { content: ""; position: absolute; top: 4px; left: 8px; right: 8px; height: 4px; border-radius: 99px; background: rgba(255,255,255,.3); }
-  .count { flex: none; font-family: var(--bold); color: var(--soft); font-size: 15px; min-width: 44px; text-align: right; }
+  /* ---------- 로그인 (Typeform 시작 화면 + 밑줄 입력칸) ---------- */
+  #login .wrap { min-height: 100%; display: flex; flex-direction: column; }
+  .welcome { flex: 1; display: flex; flex-direction: column; justify-content: center; padding: 24px 0 56px; animation: up .5s ease; }
+  @keyframes up { from { opacity: 0; transform: translateY(16px); } }
+  .welcome h1 { font-size: 34px; font-weight: 700; color: var(--ink); letter-spacing: -.02em; line-height: 1.3; margin: 0 0 10px; }
+  .welcome .lead { font-size: 19px; color: var(--muted); margin: 0 0 40px; word-break: keep-all; }
+  .welcome .lead small { display: block; margin-top: 6px; font-size: 16px; color: var(--ac); }
+  .field { display: block; margin-bottom: 28px; }
+  .field .lbl { display: block; font-size: 16px; font-weight: 600; color: var(--ink); margin-bottom: 4px; }
+  .field .lbl i { font-style: normal; color: var(--ac); margin-right: 6px; }
+  .field input { width: 100%; padding: 8px 0; font: inherit; font-size: 24px; color: var(--ac); background: transparent;
+    border: 0; border-bottom: 1px solid var(--ac-30); border-radius: 0; outline: none; transition: border-color .15s; }
+  .field input::placeholder { color: var(--ac-30); }
+  .field input:focus { border-bottom: 2px solid var(--ac); padding-bottom: 7px; }
+  .field .hint { display: block; margin-top: 8px; color: var(--muted); font-size: 14px; }
+  .submit-row { display: flex; align-items: center; margin-top: 8px; }
 
-  .stage { padding: 14px 0 150px; animation: slide .28s ease; }
-  @keyframes slide { from { opacity: 0; transform: translateX(18px); } }
-  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
-  .eyebrow { display: flex; align-items: center; gap: 6px; font-family: var(--bold); font-size: 14px; color: #ce82ff; margin-bottom: 10px; }
-  .eyebrow.ox { color: var(--orange); }
-  .qtext { padding: 0; font-family: var(--display); color: var(--strong); font-size: 23px; line-height: 1.45; margin: 0 0 26px; word-break: keep-all; }
+  /* ---------- 홈 ---------- */
+  .link { border: 0; background: none; color: var(--ac); font-weight: 600; font-size: 15px; cursor: pointer; padding: 8px 0; }
+  .hello { padding: 28px 0 8px; animation: up .4s ease; }
+  .hello .dept { font-size: 15px; color: var(--muted); }
+  .hello h1 { font-size: 28px; font-weight: 700; color: var(--ink); letter-spacing: -.02em; margin: 2px 0 0; }
+  .callout { display: flex; gap: 12px; align-items: center; padding: 14px 16px; margin: 20px 0 0; border-radius: 4px; background: #FFF6E0; color: #7A5200; font-size: 15px; font-weight: 600; }
+  .callout .link { margin-left: auto; flex: none; color: #7A5200; text-decoration: underline; }
+  .card { margin: 24px 0 0; padding: 28px 24px; border-radius: 8px; background: var(--ac); color: #fff; }
+  .card small { font-size: 14px; font-weight: 600; opacity: .75; }
+  .card h2 { font-size: 26px; font-weight: 700; letter-spacing: -.02em; margin: 4px 0 6px; }
+  .card p { margin: 0; font-size: 16px; opacity: .9; }
+  .card .status { display: inline-block; margin: 16px 0 22px; padding: 4px 10px; border-radius: 4px; background: rgba(255,255,255,.16); font-size: 14px; font-weight: 600; }
+  .card .msg { color: #fff; }
+  .btn.white { color: var(--ac); background: #fff; box-shadow: none; }
+  .btn.white:hover { background: #EEF3FC; }
+  .btn.white:disabled { color: rgba(255,255,255,.7); background: rgba(255,255,255,.2); }
+  .btn.white .spinner { border-color: var(--ac-20); border-top-color: var(--ac); }
+  .rows { margin: 24px 0 8px; border-top: 1px solid var(--line); }
+  .row-btn { display: flex; align-items: center; gap: 14px; width: 100%; padding: 18px 2px; text-align: left; background: none; border: 0; border-bottom: 1px solid var(--line); cursor: pointer; color: var(--ink); font-size: 17px; font-weight: 600; }
+  .row-btn:hover { background: var(--bg-alt); }
+  .row-btn small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
+  .row-btn .chev { margin-left: auto; color: var(--soft); flex: none; }
 
-  /* 4지선다: Kahoot 도형·색 + Duolingo 카드 */
-  .opt { --c: var(--k-blue); position: relative; display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 12px;
-    background: #fff; border: 2px solid var(--line); border-radius: 16px; box-shadow: 0 4px 0 var(--line);
-    font-size: 17px; font-weight: 600; color: var(--strong); cursor: pointer; word-break: keep-all; transition: transform .08s, box-shadow .08s, background .15s, border-color .15s; }
-  .opt:nth-child(1) { --c: var(--k-red); } .opt:nth-child(2) { --c: var(--k-blue); }
-  .opt:nth-child(3) { --c: var(--k-yellow); } .opt:nth-child(4) { --c: var(--k-green); }
-  .opt input { position: absolute; opacity: 0; pointer-events: none; }
-  .opt:hover { background: var(--bg-alt); }
-  .opt:active { transform: translateY(4px); box-shadow: 0 0 0 var(--line); }
-  .shape { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border-radius: 12px; background: var(--c); }
-  .shape svg { width: 22px; height: 22px; fill: #fff; }
-  .opt:has(input:checked) { border-color: var(--c); background: color-mix(in srgb, var(--c) 10%, #fff); box-shadow: 0 4px 0 var(--c); }
-  .opt .check { margin-left: auto; flex: none; width: 26px; height: 26px; border-radius: 50%; border: 2px solid var(--line); display: grid; place-items: center; }
-  .opt:has(input:checked) .check { background: var(--c); border-color: var(--c); }
-  .opt:has(input:checked) .check::after { content: ""; width: 10px; height: 6px; border: 3px solid #fff; border-top: 0; border-right: 0; transform: rotate(-45deg) translate(1px, -1px); }
-
-  /* O/X: Kahoot 참/거짓 타일 */
-  .ox-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
-  .ox-grid .opt { flex-direction: column; justify-content: center; gap: 6px; margin: 0; padding: 30px 10px 22px; border: 0; color: #fff; font-family: var(--bold); font-size: 17px; }
-  .ox-grid .opt.o { background: var(--k-blue); box-shadow: 0 6px 0 #0d4f9e; }
-  .ox-grid .opt.x { background: var(--k-red); box-shadow: 0 6px 0 #a8122b; }
-  .ox-grid .opt:active { transform: translateY(6px); box-shadow: none; }
-  .ox-grid .glyph { width: 64px; height: 64px; }
-  .ox-grid:has(input:checked) .opt:not(:has(input:checked)) { opacity: .35; }
-  .ox-grid .opt:has(input:checked) { outline: 4px solid var(--strong); outline-offset: 3px; }
-
-  .actions { position: fixed; left: 0; right: 0; bottom: 0; z-index: 5; background: #fff; border-top: 2px solid var(--line); padding: 16px 0 calc(16px + env(safe-area-inset-bottom)); }
-  .actions .wrap { display: grid; grid-template-columns: 1fr 2fr; gap: 12px; }
-  .actions .msg { grid-column: 1 / -1; margin: 0; min-height: 0; }
-  .actions .msg:empty { display: none; }
-
-  /* ---------- 결과 (Duolingo 레슨 완료 화면) ---------- */
-  .done { text-align: center; padding: 44px 0 6px; }
-  .trophy { width: 120px; margin: 0 auto 8px; display: block; animation: pop .6s cubic-bezier(.34,1.56,.64,1); }
-  @keyframes pop { from { transform: scale(.4); opacity: 0; } }
-  .done h1 { font-family: var(--display); font-size: 30px; margin: 6px 0 4px; }
-  .done.pass h1 { color: var(--gold-dark); } .done.fail h1 { color: var(--red); }
-  .done p { margin: 0; color: var(--muted); font-size: 16px; }
-  .stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 26px 0 8px; }
-  .stat { --c: var(--gold); text-align: center; border: 2px solid var(--c); border-radius: 16px; background: var(--c); overflow: hidden; }
-  .stat .label { display: block; padding: 5px 4px 4px; color: #fff; font-family: var(--bold); font-size: 12px; letter-spacing: .06em; }
-  .stat .value { display: block; margin: 0 2px 2px; padding: 12px 4px; background: #fff; border-radius: 13px; font-family: var(--display); font-size: 24px; color: var(--c); }
-  .stat.green { --c: var(--green); } .stat.blue { --c: var(--blue); } .stat.red { --c: var(--red); }
-  h2 { font-family: var(--display); color: var(--strong); font-size: 20px; margin: 30px 0 14px; }
-  .review { border: 2px solid var(--line); border-radius: 16px; padding: 16px 18px; margin-bottom: 12px; border-left-width: 6px; }
-  .review.right { border-left-color: var(--green); } .review.wrong { border-left-color: var(--red); }
-  .review-top { display: flex; align-items: center; gap: 8px; font-family: var(--bold); font-size: 15px; }
-  .review.right .review-top { color: var(--green-dark); } .review.wrong .review-top { color: var(--red-dark); }
-  .review-top .dot { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; color: #fff; font-size: 13px; }
-  .review.right .dot { background: var(--green); } .review.wrong .dot { background: var(--red); }
-  .review-top .qn { color: var(--soft); margin-left: auto; }
-  .review-q { color: var(--strong); font-weight: 600; margin: 8px 0 10px; word-break: keep-all; }
-  .ans { font-size: 15px; margin: 3px 0; }
-  .ans b { font-weight: 700; }
-  .ans.mine b { color: var(--red-dark); } .ans.correct b { color: var(--green-dark); }
-  .explain { margin-top: 10px; padding: 12px 14px; border-radius: 12px; background: var(--bg-alt); font-size: 14px; color: var(--text); }
-  .result-actions { padding: 18px 0 calc(28px + env(safe-area-inset-bottom)); }
-
-  /* ---------- 홈 (Duolingo 유닛 카드·설정 목록) ---------- */
-  .home-top { display: flex; align-items: center; gap: 12px; padding: 22px 0 18px; }
-  .avatar { flex: none; width: 48px; height: 48px; border-radius: 50%; display: grid; place-items: center; background: var(--blue); color: #fff; font-family: var(--display); font-size: 20px; box-shadow: 0 3px 0 var(--blue-dark); }
-  .who { flex: 1; min-width: 0; }
-  .who b { display: block; font-family: var(--display); color: var(--strong); font-size: 19px; }
-  .who span { color: var(--muted); font-size: 14px; }
-  .link { border: 0; background: none; color: var(--blue); font-family: var(--bold); font-size: 15px; cursor: pointer; padding: 8px; }
-  .callout { display: flex; gap: 12px; align-items: center; padding: 14px 16px; margin-bottom: 16px; border-radius: 16px; background: #fff4dd; border: 2px solid #ffd99a; color: #8a5300; font-size: 15px; font-weight: 600; }
-  .callout .link { margin-left: auto; color: var(--orange); flex: none; }
-  .unit { position: relative; overflow: hidden; border-radius: 20px; padding: 22px 20px 20px; color: #fff; background: var(--green); box-shadow: 0 5px 0 var(--green-dark); }
-  .unit::after { content: ""; position: absolute; right: -30px; top: -30px; width: 140px; height: 140px; border-radius: 50%; background: rgba(255,255,255,.12); }
-  .unit small { font-family: var(--bold); font-size: 13px; letter-spacing: .08em; opacity: .9; }
-  .unit h2 { margin: 4px 0 4px; color: #fff; font-size: 24px; }
-  .unit p { margin: 0 0 18px; font-weight: 600; opacity: .95; }
-  .unit .status { display: inline-block; margin: -6px 0 16px; padding: 4px 12px; border-radius: 99px; background: rgba(255,255,255,.22); font-weight: 700; font-size: 14px; }
-  .btn.white { color: var(--green-dark); background: #fff; box-shadow: 0 4px 0 #dcdcdc; }
-  .btn.white:active { box-shadow: 0 0 0 #dcdcdc; }
-  .btn.white .spinner { border-color: rgba(70,163,2,.3); border-top-color: var(--green-dark); }
-  .menu { margin: 22px 0 8px; display: grid; gap: 12px; }
-  .menu-item { display: flex; align-items: center; gap: 14px; width: 100%; padding: 16px; text-align: left; background: #fff; border: 2px solid var(--line); border-radius: 16px; box-shadow: 0 4px 0 var(--line); cursor: pointer; font-family: var(--bold); font-size: 17px; color: var(--strong); transition: transform .08s, box-shadow .08s; }
-  .menu-item:active { transform: translateY(4px); box-shadow: 0 0 0 var(--line); }
-  .menu-item .ico { flex: none; width: 42px; height: 42px; border-radius: 12px; display: grid; place-items: center; }
-  .menu-item .ico svg { width: 22px; height: 22px; }
-  .menu-item small { display: block; font-family: "Pretendard Variable", sans-serif; font-weight: 500; font-size: 14px; color: var(--muted); }
-  .menu-item .chev { margin-left: auto; color: var(--soft); }
-
-  /* ---------- 하위 화면 (비밀번호 변경·이전 기록) ---------- */
-  .sub-top { display: flex; align-items: center; gap: 8px; padding: 18px 0 8px; }
-  .sub-top h1 { margin: 0; font-family: var(--display); color: var(--strong); font-size: 21px; }
-  .sub-lead { color: var(--muted); margin: 4px 0 20px; }
-  .field .hint { display: block; margin: 6px 4px 0; color: var(--muted); font-size: 13px; }
-  .hist { display: flex; align-items: center; gap: 14px; padding: 14px 16px; margin-bottom: 10px; border: 2px solid var(--line); border-radius: 16px; }
-  .hist .score { flex: none; width: 56px; height: 56px; border-radius: 14px; display: grid; place-items: center; font-family: var(--display); font-size: 20px; color: #fff; }
-  .hist.pass .score { background: var(--green); } .hist.fail .score { background: var(--red); }
-  .hist b { display: block; color: var(--strong); font-family: var(--bold); font-size: 16px; }
+  /* ---------- 하위 화면 ---------- */
+  .sub-top { display: flex; align-items: center; gap: 6px; padding: 18px 0 4px; }
+  .icon-btn { flex: none; width: 40px; height: 40px; display: grid; place-items: center; border: 0; background: none; color: var(--muted); border-radius: 4px; cursor: pointer; margin-left: -10px; }
+  .icon-btn:hover { background: var(--bg-alt); color: var(--ink); }
+  .sub-top h1 { margin: 0; font-size: 22px; font-weight: 700; color: var(--ink); }
+  .sub-lead { color: var(--muted); margin: 4px 0 32px; }
+  .hist { display: flex; align-items: center; gap: 16px; padding: 18px 2px; border-bottom: 1px solid var(--line); }
+  .hist .score { flex: none; width: 52px; font-size: 26px; font-weight: 700; color: var(--ink); }
+  .hist b { display: block; color: var(--ink); font-size: 16px; font-weight: 600; }
   .hist span { color: var(--muted); font-size: 14px; }
-  .badge { margin-left: auto; flex: none; padding: 4px 10px; border-radius: 99px; font-family: var(--bold); font-size: 13px; }
-  .hist.pass .badge { color: var(--green-dark); background: var(--green-tint); } .hist.fail .badge { color: var(--red-dark); background: var(--red-tint); }
-  .empty { text-align: center; color: var(--muted); padding: 40px 0; }
-  .empty svg { width: 110px; display: block; margin: 0 auto 10px; opacity: .8; }
-  .toast { position: fixed; left: 50%; bottom: 28px; z-index: 20; transform: translateX(-50%); padding: 12px 20px; border-radius: 14px; background: var(--strong); color: #fff; font-weight: 700; box-shadow: 0 6px 20px rgba(0,0,0,.2); animation: rise .25s ease; }
+  .badge { margin-left: auto; flex: none; padding: 3px 10px; border-radius: 4px; font-size: 13px; font-weight: 700; }
+  .hist.pass .badge { color: var(--ok); background: var(--ok-bg); } .hist.fail .badge { color: var(--bad); background: var(--bad-bg); }
+  .empty { text-align: center; color: var(--muted); padding: 64px 0; }
+  .toast { position: fixed; left: 50%; bottom: 28px; z-index: 20; transform: translateX(-50%); padding: 12px 20px; border-radius: 4px; background: var(--ink); color: #fff; font-weight: 600; box-shadow: 0 6px 20px rgba(0,0,0,.2); animation: rise .25s ease; }
   @keyframes rise { from { opacity: 0; transform: translate(-50%, 10px); } }
 
-  /* ---------- 회사 정보 ---------- */
-  body { display: flex; flex-direction: column; }
-  .unit .msg:empty { display: none; }
-  section:not([hidden]) { padding-bottom: 36px; }
-  .site-foot { margin-top: auto; padding: 26px 0 calc(30px + env(safe-area-inset-bottom)); border-top: 2px solid var(--line); background: var(--bg-alt); color: var(--muted); font-size: 14px; }
-  .site-foot .co { font-family: var(--display); color: var(--strong); font-size: 18px; }
-  .site-foot .co small { font-family: var(--bold); color: var(--navy); font-size: 13px; margin-left: 6px; }
-  .site-foot dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 14px; margin: 12px 0 14px; }
-  .site-foot dt { color: var(--soft); font-weight: 600; } .site-foot dd { margin: 0; color: var(--text); }
-  .site-foot a { color: var(--text); text-decoration: none; } .site-foot a:hover { text-decoration: underline; }
-  .site-foot .more { display: inline-block; color: var(--blue); font-family: var(--bold); }
-  .site-foot .copy { margin-top: 14px; color: var(--soft); font-size: 12px; }
-  #login .wrap { min-height: auto; }
+  /* ---------- 퀴즈 (Typeform 문제 화면) ---------- */
+  .progress { position: fixed; top: 0; left: 0; right: 0; height: 4px; background: var(--ac-10); z-index: 6; }
+  .progress i { display: block; height: 100%; width: 0; background: var(--ac); transition: width .4s ease; }
+  .qtop { display: flex; align-items: center; justify-content: space-between; padding: 18px 0 0; }
+  .count { font-size: 14px; color: var(--muted); }
+  .stage { min-height: calc(100dvh - 150px); display: flex; flex-direction: column; justify-content: center; padding: 24px 0 110px; animation: up .35s ease; }
+  fieldset { border: 0; padding: 0; margin: 0; min-width: 0; }
+  legend { padding: 0; }
+  .qhead { display: flex; gap: 10px; margin-bottom: 28px; }
+  .qnum { flex: none; display: flex; align-items: center; gap: 4px; height: 34px; font-size: 16px; font-weight: 600; color: var(--ac); }
+  .qnum svg { width: 14px; height: 14px; }
+  .qtext { font-size: 24px; font-weight: 500; color: var(--ink); line-height: 1.4; word-break: keep-all; margin: 0; }
+  .qtext small { display: block; margin-top: 8px; font-size: 16px; font-weight: 400; color: var(--muted); }
+  .opts { display: grid; gap: 8px; padding-left: 0; }
+  @media (min-width: 560px) { .opts { padding-left: 44px; } }
+  .opts.ox { grid-template-columns: 1fr 1fr; max-width: 420px; }
+  .opt { position: relative; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 10px 12px; cursor: pointer;
+    background: var(--ac-10); border: 1px solid var(--ac-60); border-radius: 4px; color: var(--ac); font-size: 18px; word-break: keep-all;
+    transition: background .12s; }
+  .opt:hover { background: var(--ac-20); }
+  .opt input { position: absolute; opacity: 0; pointer-events: none; }
+  .key { flex: none; width: 26px; height: 26px; display: grid; place-items: center; border: 1px solid var(--ac-60); border-radius: 3px; background: #fff; font-size: 13px; font-weight: 700; }
+  .opt .tick { margin-left: auto; flex: none; width: 22px; height: 22px; opacity: 0; }
+  .opt:has(input:checked) { background: var(--ac-30); border: 2px solid var(--ac); padding: 9px 11px; }
+  .opt:has(input:checked) .key { background: var(--ac); border-color: var(--ac); color: #fff; }
+  .opt:has(input:checked) .tick { opacity: 1; }
+  .opt.blink { animation: blink .32s steps(2) 2; }
+  @keyframes blink { 50% { background: var(--ac-10); } }
+  .ok-row { display: flex; align-items: center; margin-top: 24px; }
+  @media (min-width: 560px) { .ok-row { padding-left: 44px; } }
 
-  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } .btn:active, .opt:active { transform: none; opacity: .85; } }
+  .nav { position: fixed; right: 20px; bottom: calc(20px + env(safe-area-inset-bottom)); z-index: 6; display: flex; gap: 1px; border-radius: 4px; overflow: hidden; box-shadow: 0 3px 12px rgba(0,0,0,.12); }
+  .nav button { width: 44px; height: 40px; display: grid; place-items: center; border: 0; background: var(--ac); color: #fff; cursor: pointer; }
+  .nav button:disabled { background: var(--ac-30); cursor: default; }
+  .nav svg { width: 20px; height: 20px; }
+  #quizMsg { position: fixed; left: 24px; bottom: calc(26px + env(safe-area-inset-bottom)); right: 140px; margin: 0; z-index: 6; }
+
+  /* ---------- 결과 (Typeform 종료 화면) ---------- */
+  .done { padding: 56px 0 8px; animation: up .5s ease; }
+  .done .big { font-size: 72px; font-weight: 800; color: var(--ac); letter-spacing: -.03em; line-height: 1; }
+  .done .big small { font-size: 24px; font-weight: 600; margin-left: 4px; }
+  .done h1 { font-size: 30px; font-weight: 700; color: var(--ink); letter-spacing: -.02em; margin: 18px 0 6px; }
+  .done.fail .big { color: var(--bad); }
+  .done p { margin: 0; color: var(--muted); font-size: 17px; }
+  .facts { display: flex; gap: 28px; margin: 24px 0 0; padding: 18px 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+  .facts div { font-size: 14px; color: var(--muted); }
+  .facts b { display: block; font-size: 20px; color: var(--ink); }
+  h2.rev-title { font-size: 20px; font-weight: 700; color: var(--ink); margin: 40px 0 6px; }
+  .review { padding: 22px 0; border-bottom: 1px solid var(--line); }
+  .review-top { display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 700; }
+  .review.right .review-top { color: var(--ok); } .review.wrong .review-top { color: var(--bad); }
+  .review-top .qn { color: var(--ac); }
+  .review-q { color: var(--ink); font-size: 17px; font-weight: 500; margin: 6px 0 10px; word-break: keep-all; }
+  .ans { font-size: 15px; margin: 3px 0; color: var(--text); }
+  .ans.mine b { color: var(--bad); } .ans.correct b { color: var(--ok); }
+  .explain { margin-top: 10px; padding: 12px 14px; border-radius: 4px; background: var(--bg-alt); font-size: 15px; color: var(--text); }
+  .result-actions { padding: 28px 0 calc(36px + env(safe-area-inset-bottom)); }
+
+  /* ---------- 회사 정보 ---------- */
+  /* 눈에 덜 띄게: 작은 글씨, 연한 회색, 로고는 흑백 반투명 */
+  .site-foot { margin-top: auto; padding: 20px 0 calc(24px + env(safe-area-inset-bottom)); border-top: 1px solid #F0F0F0; background: #fff; color: #B5B5B5; font-size: 12px; line-height: 1.6; }
+  .site-foot .co { display: flex; align-items: center; gap: 8px; }
+  .site-foot .co img { width: 20px; height: auto; filter: grayscale(1); opacity: .45; }
+  .site-foot .co b { font-size: 12px; font-weight: 600; color: #A3A3A3; margin-right: 4px; }
+  .site-foot dl { display: flex; flex-wrap: wrap; gap: 0 12px; margin: 8px 0 6px; }
+  .site-foot dt { display: none; } .site-foot dd { margin: 0; }
+  .site-foot a { color: inherit; text-decoration: none; } .site-foot a:hover { text-decoration: underline; }
+  .site-foot .more { color: #A3A3A3; }
+
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
 
-<!-- 공통 도형 (Kahoot 보기 도형: ▲ ◆ ● ■) -->
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <symbol id="s1" viewBox="0 0 24 24"><path d="M12 3 22.5 21h-21z"/></symbol>
-  <symbol id="s2" viewBox="0 0 24 24"><path d="M12 1.5 22.5 12 12 22.5 1.5 12z"/></symbol>
-  <symbol id="s3" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10.5"/></symbol>
-  <symbol id="s4" viewBox="0 0 24 24"><rect x="2.5" y="2.5" width="19" height="19" rx="2"/></symbol>
-  <symbol id="hat" viewBox="0 0 160 120">
-    <ellipse cx="80" cy="112" rx="56" ry="6" fill="#e5e5e5"/>
-    <path d="M28 78a52 52 0 0 1 104 0z" fill="#ffc800"/>
-    <path d="M28 78a52 52 0 0 1 104 0h-12a40 40 0 0 0-80 0z" fill="#ffd94d"/>
-    <rect x="70" y="30" width="20" height="48" rx="8" fill="#ff9600"/>
-    <rect x="12" y="76" width="136" height="18" rx="9" fill="#ff9600"/>
-    <rect x="12" y="76" width="136" height="7" rx="3.5" fill="#ffb340"/>
-    <path d="M40 58l7 7 14-14" fill="none" stroke="#fff" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" opacity=".9"/>
-  </symbol>
+  <symbol id="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></symbol>
+  <symbol id="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="back" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></symbol>
 </svg>
 
 <!-- 로그인 -->
 <section id="login">
   <div class="wrap">
-    <svg class="mascot" viewBox="0 0 160 120" role="img" aria-label="안전모"><use href="#hat"/></svg>
-    <div class="brand">KS-PRO SAFETY</div>
-    <h1 class="title">안전 퀴즈</h1>
-    <p class="lead">오늘의 안전 지식을 점검해 볼까요?<br><small>비밀번호는 휴대폰 번호 뒷자리 4자리예요.</small></p>
-    <form id="loginForm">
-      <label class="field"><input id="name" autocomplete="username" placeholder="이름" aria-label="이름" required></label>
-      <label class="field"><input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호" aria-label="비밀번호" required></label>
-      <p class="msg" id="loginMsg" role="alert"></p>
-      <button class="btn">로그인</button>
-    </form>
-      </div>
+    <div class="brandbar"><img src="../logo.png" alt=""><span>KS-PRO</span></div>
+    <div class="welcome">
+      <h1>외부 협력사 안전 퀴즈</h1>
+      <p class="lead">오늘의 안전 지식을 점검해 볼까요?<small>비밀번호는 휴대폰 번호 뒷자리 4자리예요.</small></p>
+      <form id="loginForm">
+        <label class="field"><span class="lbl"><i>1 →</i>이름</span><input id="name" autocomplete="username" placeholder="이름을 입력하세요" required></label>
+        <label class="field"><span class="lbl"><i>2 →</i>비밀번호</span><input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required></label>
+        <p class="msg" id="loginMsg" role="alert"></p>
+        <div class="submit-row"><button class="btn">시작하기</button><span class="enter"><b>Enter ↵</b> 누르기</span></div>
+      </form>
+    </div>
+  </div>
 </section>
 
 <!-- 홈 -->
 <section id="home" hidden>
   <div class="wrap">
-    <div class="home-top">
-      <div class="avatar" id="avatar" aria-hidden="true"></div>
-      <div class="who"><b id="hName"></b><span id="hDept"></span></div>
-      <button class="link" id="logout" type="button">로그아웃</button>
-    </div>
+    <div class="brandbar"><img src="../logo.png" alt=""><span>KS-PRO</span><button class="link" id="logout" type="button">로그아웃</button></div>
+    <div class="hello"><span class="dept" id="hDept"></span><h1 id="hName"></h1></div>
     <div class="callout" id="pwWarn" hidden>초기 비밀번호를 쓰고 있어요.<button class="link" type="button" data-go="pwPage">변경하기</button></div>
-    <div class="unit">
-      <small>KS-PRO 안전 퀴즈</small>
+    <div class="card">
+      <small>외부 협력사 안전 퀴즈</small>
       <h2 id="uTitle"></h2>
       <p id="uInfo"></p>
       <div class="status" id="uStatus"></div>
-      <p class="msg" id="homeMsg" role="alert" style="color:#fff"></p>
-      <button class="btn white" id="startBtn" type="button">응시하기</button>
+      <p class="msg" id="homeMsg" role="alert"></p>
+      <button class="btn white block" id="startBtn" type="button">응시하기</button>
     </div>
-    <div class="menu">
-      <button class="menu-item" type="button" data-go="histPage"><span class="ico" style="background:var(--blue)"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><span>이전 기록<small id="hCount"></small></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
-      <button class="menu-item" type="button" data-go="pwPage"><span class="ico" style="background:#ce82ff"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></span><span>비밀번호 변경<small>로그인 비밀번호를 바꿔요</small></span><svg class="chev" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></svg></button>
+    <div class="rows">
+      <button class="row-btn" type="button" data-go="histPage"><span>이전 기록<small id="hCount"></small></span><svg class="chev" width="20" height="20"><use href="#chev"/></svg></button>
+      <button class="row-btn" type="button" data-go="pwPage"><span>비밀번호 변경<small>로그인 비밀번호를 바꿔요</small></span><svg class="chev" width="20" height="20"><use href="#chev"/></svg></button>
     </div>
   </div>
 </section>
@@ -258,14 +227,14 @@
 <!-- 비밀번호 변경 -->
 <section id="pwPage" hidden>
   <div class="wrap">
-    <div class="sub-top"><button class="icon-btn" type="button" data-home aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><h1>비밀번호 변경</h1></div>
+    <div class="sub-top"><button class="icon-btn" type="button" data-home aria-label="뒤로"><svg width="24" height="24"><use href="#back"/></svg></button><h1>비밀번호 변경</h1></div>
     <p class="sub-lead">다음 로그인부터 새 비밀번호를 사용해요.</p>
     <form id="pwForm">
-      <label class="field"><input id="pwCur" type="password" autocomplete="current-password" placeholder="현재 비밀번호" aria-label="현재 비밀번호" required></label>
-      <label class="field"><input id="pwNew" type="password" autocomplete="new-password" placeholder="새 비밀번호" aria-label="새 비밀번호" minlength="4" required><span class="hint">4자 이상, 초기 비밀번호(0000)는 쓸 수 없어요.</span></label>
-      <label class="field"><input id="pwNew2" type="password" autocomplete="new-password" placeholder="새 비밀번호 확인" aria-label="새 비밀번호 확인" required></label>
+      <label class="field"><span class="lbl"><i>1 →</i>현재 비밀번호</span><input id="pwCur" type="password" autocomplete="current-password" required></label>
+      <label class="field"><span class="lbl"><i>2 →</i>새 비밀번호</span><input id="pwNew" type="password" autocomplete="new-password" minlength="4" required><span class="hint">4자 이상, 초기 비밀번호(0000)는 쓸 수 없어요.</span></label>
+      <label class="field"><span class="lbl"><i>3 →</i>새 비밀번호 확인</span><input id="pwNew2" type="password" autocomplete="new-password" required></label>
       <p class="msg" id="pwMsg" role="alert"></p>
-      <button class="btn">변경하기</button>
+      <div class="submit-row"><button class="btn">변경하기</button></div>
     </form>
   </div>
 </section>
@@ -273,29 +242,25 @@
 <!-- 이전 기록 -->
 <section id="histPage" hidden>
   <div class="wrap">
-    <div class="sub-top"><button class="icon-btn" type="button" data-home aria-label="뒤로"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m15 6-6 6 6 6"/></svg></button><h1>이전 기록</h1></div>
-    <div id="histList"></div>
+    <div class="sub-top"><button class="icon-btn" type="button" data-home aria-label="뒤로"><svg width="24" height="24"><use href="#back"/></svg></button><h1>이전 기록</h1></div>
+    <div id="histList" style="margin-top:16px"></div>
   </div>
 </section>
 
 <!-- 퀴즈 -->
 <section id="quiz" hidden>
+  <div class="progress" role="progressbar" aria-label="진행률"><i id="bar"></i></div>
   <div class="wrap">
-    <div class="top">
-      <button class="icon-btn" id="quit" type="button" aria-label="그만두기">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M5 5l14 14M19 5 5 19"/></svg>
-      </button>
-      <div class="bar" role="progressbar" aria-label="진행률"><i id="bar"></i></div>
+    <div class="qtop">
+      <button class="link" id="quit" type="button">그만두기</button>
       <span class="count" id="count"></span>
     </div>
     <div id="qbox"></div>
   </div>
-  <div class="actions">
-    <div class="wrap">
-      <p class="msg" id="quizMsg" role="alert"></p>
-      <button class="btn ghost" id="prev" type="button">이전</button>
-      <button class="btn" id="next" type="button">다음</button>
-    </div>
+  <p class="msg" id="quizMsg" role="alert"></p>
+  <div class="nav">
+    <button id="prev" type="button" aria-label="이전 문제"><svg style="transform:rotate(-90deg)"><use href="#chev"/></svg></button>
+    <button id="down" type="button" aria-label="다음 문제"><svg style="transform:rotate(90deg)"><use href="#chev"/></svg></button>
   </div>
 </section>
 
@@ -304,15 +269,13 @@
 
 <footer class="site-foot" id="siteFoot">
   <div class="wrap">
-    <div class="co">KS-PRO<small>글로벌 안전관리 전문 기업</small></div>
+    <div class="co"><img src="../logo.png" alt="KS-PRO 로고"><div><b>KS-PRO</b>글로벌 안전관리 전문 기업</div></div>
     <dl>
-      <dt>대표</dt><dd>최미영</dd>
+      <dt>대표</dt><dd>대표 최미영</dd>
       <dt>전화</dt><dd><a href="tel:010-7928-3008">010-7928-3008</a></dd>
       <dt>이메일</dt><dd><a href="mailto:Ks.pro3008@gmail.com">Ks.pro3008@gmail.com</a></dd>
-      <dt>분야</dt><dd>국내·외 현장 안전관리</dd>
     </dl>
     <a class="more" href="https://kspro-official.github.io/kspro/">회사 소개 보기 →</a>
-    <div class="copy">© KS-PRO. 환경안전이 경영의 第一 원칙입니다.</div>
   </div>
 </footer>
 
@@ -323,7 +286,8 @@ const API = 'https://script.google.com/macros/s/AKfycbzFCxPJ41J7tF-Ks0b3205zEgFo
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const isOX = q => q.options.length === 2 && q.options[0] === 'O' && q.options[1] === 'X';
-let user, me, questions, answers, cur = 0;
+const keysOf = q => isOX(q) ? ['O', 'X'] : ['A', 'B', 'C', 'D'];
+let user, me, questions, answers, cur = 0, advancing;
 
 async function call(body) {
   // text/plain: Apps Script가 CORS 사전요청을 처리하지 못해서
@@ -351,11 +315,10 @@ async function loadHome() { me = await call({ action: 'login', ...user }); rende
 function renderHome() {
   const mine = me.history.filter(h => String(h.round) === String(me.round));
   const best = mine.length ? Math.max(...mine.map(h => h.score)) : null;
-  $('avatar').textContent = String(me.name).slice(0, 1);
-  $('hName').textContent = `${me.name}님`;
+  $('hName').textContent = `${me.name}님, 안녕하세요`;
   $('hDept').textContent = me.dept || '';
   $('pwWarn').hidden = !me.defaultPw;
-  $('uTitle').textContent = `제${me.round}회차 안전 퀴즈`;
+  $('uTitle').textContent = `제${me.round}회차`;
   $('uInfo').textContent = me.total ? `${me.total}문항 · ${me.passScore}점 이상 합격` : '지금은 진행 중인 퀴즈가 없어요';
   $('uStatus').textContent = best === null ? '아직 응시하지 않았어요' : mine.some(h => h.pass) ? `합격 완료 · 최고 ${best}점` : `최고 ${best}점 · 다시 도전해 보세요`;
   $('startBtn').textContent = best === null ? '응시하기' : '다시 응시하기';
@@ -368,7 +331,7 @@ function renderHistory() {
   $('histList').innerHTML = me.history.length ? me.history.map(h => `
     <div class="hist ${h.pass ? 'pass' : 'fail'}"><div class="score">${h.score}</div>
       <div><b>제${esc(h.round)}회차</b><span>${fmt(h.time)}</span></div><span class="badge">${h.pass ? '합격' : '불합격'}</span></div>`).join('')
-    : '<div class="empty"><svg viewBox="0 0 160 120" aria-hidden="true"><use href="#hat"/></svg>아직 응시 기록이 없어요.</div>';
+    : '<div class="empty">아직 응시 기록이 없어요.</div>';
 }
 
 document.querySelectorAll('[data-home]').forEach(b => b.onclick = () => { renderHome(); show('home'); });
@@ -402,40 +365,43 @@ $('loginForm').onsubmit = e => {
   });
 };
 
-$('quit').onclick = () => { if (confirm('퀴즈를 그만둘까요? 푼 내용은 저장되지 않아요.')) { renderHome(); show('home'); } };
+$('quit').onclick = () => { if (confirm('퀴즈를 그만둘까요? 푼 내용은 저장되지 않아요.')) { clearTimeout(advancing); renderHome(); show('home'); } };
 
 function render() {
-  const q = questions[cur], ox = isOX(q);
-  const opts = q.options.map((o, j) => {
-    const checked = answers[cur] === j + 1 ? 'checked' : '';
-    return ox
-      ? `<label class="opt ${j ? 'x' : 'o'}"><input type="radio" name="a" value="${j + 1}" ${checked}>
-           <svg class="glyph" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" aria-hidden="true">${j ? '<path d="M5 5l14 14M19 5 5 19"/>' : '<circle cx="12" cy="12" r="8"/>'}</svg>
-           ${j ? '아니다' : '맞다'}</label>`
-      : `<label class="opt"><input type="radio" name="a" value="${j + 1}" ${checked}>
-           <span class="shape" aria-hidden="true"><svg><use href="#s${j + 1}"/></svg></span>
-           <span>${esc(o)}</span><span class="check" aria-hidden="true"></span></label>`;
-  }).join('');
+  clearTimeout(advancing);
+  const q = questions[cur], ox = isOX(q), keys = keysOf(q), last = cur === questions.length - 1;
+  const opts = q.options.map((o, j) => `
+    <label class="opt"><input type="radio" name="a" value="${j + 1}" ${answers[cur] === j + 1 ? 'checked' : ''}>
+      <span class="key" aria-hidden="true">${keys[j]}</span><span>${ox ? (j ? '아니다' : '맞다') : esc(o)}</span>
+      <svg class="tick" aria-hidden="true"><use href="#tick"/></svg></label>`).join('');
   $('qbox').innerHTML = `<div class="stage"><fieldset>
-    <legend class="qtext"><div class="eyebrow ${ox ? 'ox' : ''}">${ox ? 'O/X 문제' : '알맞은 답을 고르세요'}</div>${esc(q.q)}</legend>
-    <div class="${ox ? 'ox-grid' : ''}">${opts}</div></fieldset></div>`;
-  $('qbox').querySelectorAll('input').forEach(i => i.onchange = () => { answers[cur] = Number(i.value); update(); });
+    <legend class="qhead"><span class="qnum">${cur + 1}<svg aria-hidden="true"><use href="#arrow"/></svg></span>
+      <p class="qtext">${esc(q.q)}<small>${ox ? '맞으면 O, 틀리면 X를 고르세요' : '알맞은 답을 고르세요'}</small></p></legend>
+    <div class="opts ${ox ? 'ox' : ''}">${opts}</div></fieldset>
+    <div class="ok-row"><button class="btn" id="next" type="button">${last ? '제출하기' : '확인'}</button><span class="enter"><b>Enter ↵</b> 누르기</span></div></div>`;
+  $('qbox').querySelectorAll('input').forEach(i => i.onchange = () => {
+    answers[cur] = Number(i.value); update();
+    // Typeform처럼 고른 보기를 깜빡인 뒤 다음 문제로 (마지막 문제는 제출 버튼을 직접 누름)
+    i.closest('.opt').classList.add('blink');
+    if (!last) advancing = setTimeout(() => { cur++; render(); }, 650);
+  });
+  $('next').onclick = next;
   $('quizMsg').textContent = '';
   update();
 }
 
 function update() {
-  const last = cur === questions.length - 1;
-  $('count').textContent = `${cur + 1}/${questions.length}`;
+  $('count').textContent = `${cur + 1} / ${questions.length}`;
   $('bar').style.width = `${answers.filter(Boolean).length / questions.length * 100}%`;
   $('prev').disabled = cur === 0;
+  $('down').disabled = cur === questions.length - 1;
   $('next').disabled = !answers[cur];
-  $('next').textContent = last ? '제출하기' : '다음';
-  $('next').classList.toggle('green', last);
 }
 
 $('prev').onclick = () => { cur--; render(); };
-$('next').onclick = () => {
+$('down').onclick = () => { cur++; render(); };
+
+function next() {
   if (cur < questions.length - 1) { cur++; render(); return; }
   const missing = questions.findIndex((_, i) => !answers[i]);
   if (missing >= 0) { cur = missing; render(); $('quizMsg').textContent = `${missing + 1}번 문제에 답해 주세요.`; return; }
@@ -443,28 +409,31 @@ $('next').onclick = () => {
   busy($('next'), $('quizMsg'), async () => {
     renderResult(await call({ action: 'submit', ...user, answers: questions.map((_, i) => answers[i]) }));
   });
-};
+}
+
+// 키보드: 보기 글자(A~D, O/X)로 선택, Enter로 다음 (Typeform 단축키)
+document.addEventListener('keydown', e => {
+  if ($('quiz').hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+  if (e.key === 'Enter' && !$('next').disabled) { e.preventDefault(); $('next').click(); return; }
+  const j = keysOf(questions[cur]).indexOf(e.key.toUpperCase());
+  const input = $('qbox').querySelectorAll('input')[j];
+  if (input && !input.checked) { input.checked = true; input.onchange(); }
+});
 
 function renderResult(d) {
   const right = d.review.filter(r => r.ok).length;
   const label = (q, n) => isOX(q) ? (n === 1 ? 'O (맞다)' : 'X (아니다)') : esc(q.options[n - 1] ?? n);
   $('resultBox').innerHTML = `
     <div class="done ${d.pass ? 'pass' : 'fail'}">
-      ${d.pass
-        ? '<svg class="trophy" viewBox="0 0 120 120" aria-hidden="true"><path d="M30 18h60v22a30 30 0 0 1-60 0z" fill="#ffc800"/><path d="M30 26H16a14 14 0 0 0 14 22M90 26h14a14 14 0 0 1-14 22" fill="none" stroke="#ffc800" stroke-width="7"/><rect x="52" y="68" width="16" height="18" fill="#ff9600"/><rect x="36" y="86" width="48" height="14" rx="5" fill="#ff9600"/><path d="M60 26l5 10 11 1.6-8 7.8 1.9 11L60 51l-9.9 5.4 1.9-11-8-7.8L55 36z" fill="#fff" opacity=".9"/></svg>'
-        : '<svg class="trophy" viewBox="0 0 160 120" aria-hidden="true"><use href="#hat"/></svg>'}
-      <h1>${d.pass ? '합격이에요!' : '조금만 더 힘내요!'}</h1>
-      <p>${d.pass ? '수고하셨습니다. 오늘도 안전한 하루 되세요.' : '해설을 확인하고 다시 도전해 주세요.'}</p>
+      <div class="big">${d.score}<small>점</small></div>
+      <h1>${d.pass ? '합격입니다. 수고하셨어요!' : '아쉽게도 불합격이에요.'}</h1>
+      <p>${d.pass ? '오늘도 안전한 하루 되세요.' : '아래 해설을 확인하고 다시 도전해 주세요.'}</p>
+      <div class="facts"><div><b>${right} / ${d.review.length}</b>맞힌 문제</div><div><b>${me.passScore}점</b>합격 기준</div><div><b>${d.pass ? '합격' : '불합격'}</b>결과</div></div>
     </div>
-    <div class="stats">
-      <div class="stat"><span class="label">점수</span><span class="value">${d.score}</span></div>
-      <div class="stat green"><span class="label">정답</span><span class="value">${right}/${d.review.length}</span></div>
-      <div class="stat ${d.pass ? 'blue' : 'red'}"><span class="label">결과</span><span class="value">${d.pass ? '합격' : '불합격'}</span></div>
-    </div>
-    <h2>문제별 해설</h2>
+    <h2 class="rev-title">문제별 해설</h2>
     ${d.review.map((r, i) => `
       <div class="review ${r.ok ? 'right' : 'wrong'}">
-        <div class="review-top"><span class="dot" aria-hidden="true">${r.ok ? '✓' : '✕'}</span>${r.ok ? '정답' : '오답'}<span class="qn">Q${i + 1}</span></div>
+        <div class="review-top"><span class="qn">${i + 1} →</span>${r.ok ? '정답' : '오답'}</div>
         <div class="review-q">${esc(questions[i].q)}</div>
         ${r.ok ? '' : `<div class="ans mine">내 답: <b>${label(questions[i], answers[i])}</b></div>`}
         <div class="ans correct">정답: <b>${label(questions[i], r.answer)}</b></div>
