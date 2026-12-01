@@ -63,6 +63,8 @@
     border: 0; border-bottom: 1px solid var(--ac-30); border-radius: 0; outline: none; transition: border-color .15s; }
   .field input::placeholder { color: var(--ac-30); }
   .field input:focus { border-bottom: 2px solid var(--ac); padding-bottom: 7px; }
+  /* 비밀번호 칸을 type=text + 가림 글꼴로: Chrome 유출 비밀번호 경고(0000, 4자리 숫자)와 저장 창이 뜨지 않게 */
+  .secret { -webkit-text-security: disc; text-security: disc; }
   .field .hint { display: block; margin-top: 8px; color: var(--muted); font-size: 14px; }
   .submit-row { display: flex; align-items: center; margin-top: 8px; }
 
@@ -195,7 +197,7 @@
       <p class="lead">오늘의 안전 지식을 점검해 볼까요?<small>비밀번호는 휴대폰 번호 뒷자리 4자리예요.</small></p>
       <form id="loginForm">
         <label class="field"><span class="lbl"><i>1 →</i>이름</span><input id="name" autocomplete="username" placeholder="이름을 입력하세요" required></label>
-        <label class="field"><span class="lbl"><i>2 →</i>비밀번호</span><input id="pw" type="password" autocomplete="current-password" placeholder="비밀번호를 입력하세요" required></label>
+        <label class="field"><span class="lbl"><i>2 →</i>비밀번호</span><input id="pw" type="text" class="secret" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="비밀번호를 입력하세요" required></label>
         <p class="msg" id="loginMsg" role="alert"></p>
         <div class="submit-row"><button class="btn">시작하기</button><span class="enter"><b>Enter ↵</b> 누르기</span></div>
       </form>
@@ -230,9 +232,9 @@
     <div class="sub-top"><button class="icon-btn" type="button" data-home aria-label="뒤로"><svg width="24" height="24"><use href="#back"/></svg></button><h1>비밀번호 변경</h1></div>
     <p class="sub-lead">다음 로그인부터 새 비밀번호를 사용해요.</p>
     <form id="pwForm">
-      <label class="field"><span class="lbl"><i>1 →</i>현재 비밀번호</span><input id="pwCur" type="password" autocomplete="current-password" required></label>
-      <label class="field"><span class="lbl"><i>2 →</i>새 비밀번호</span><input id="pwNew" type="password" autocomplete="new-password" minlength="4" required><span class="hint">4자 이상, 초기 비밀번호(0000)는 쓸 수 없어요.</span></label>
-      <label class="field"><span class="lbl"><i>3 →</i>새 비밀번호 확인</span><input id="pwNew2" type="password" autocomplete="new-password" required></label>
+      <label class="field"><span class="lbl"><i>1 →</i>현재 비밀번호</span><input id="pwCur" type="text" class="secret" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
+      <label class="field"><span class="lbl"><i>2 →</i>새 비밀번호</span><input id="pwNew" type="text" class="secret" autocomplete="off" autocapitalize="off" spellcheck="false" minlength="4" required><span class="hint">4자 이상, 초기 비밀번호(0000)는 쓸 수 없어요.</span></label>
+      <label class="field"><span class="lbl"><i>3 →</i>새 비밀번호 확인</span><input id="pwNew2" type="text" class="secret" autocomplete="off" autocapitalize="off" spellcheck="false" required></label>
       <p class="msg" id="pwMsg" role="alert"></p>
       <div class="submit-row"><button class="btn">변경하기</button></div>
     </form>
