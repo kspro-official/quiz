@@ -314,7 +314,8 @@ function show(id) { PAGES.forEach(s => $(s).hidden = s !== id); $('siteFoot').hi
 function toast(text) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = text; document.body.append(t); setTimeout(() => t.remove(), 2200); }
 const fmt = t => { const d = new Date(t); return isNaN(d) ? String(t) : `${d.getFullYear()}.${d.getMonth() + 1}.${d.getDate()} ${String(d.getHours()).padStart(2, '0')}:${String(d.getMinutes()).padStart(2, '0')}`; };
 
-async function loadHome() { me = await call({ action: 'login', ...user }); renderHome(); show('home'); }
+const save = () => sessionStorage.setItem(KEEP, JSON.stringify({ user, me }));
+async function loadHome() { me = await call({ action: 'login', ...user }); save(); renderHome(); show('home'); }
 
 function renderHome() {
   const mine = me.history.filter(h => String(h.round) === String(me.round));
@@ -356,7 +357,7 @@ $('pwForm').onsubmit = e => {
   if ($('pwNew').value.trim() !== $('pwNew2').value.trim()) { $('pwMsg').textContent = '새 비밀번호가 서로 달라요.'; return; }
   busy($('pwForm').querySelector('button'), $('pwMsg'), async () => {
     await call({ action: 'changePw', name: user.name, pw: $('pwCur').value.trim(), newPw: $('pwNew').value.trim() });
-    user.pw = $('pwNew').value.trim(); me.defaultPw = false; sessionStorage.setItem(KEEP, JSON.stringify(user));
+    user.pw = $('pwNew').value.trim(); me.defaultPw = false; save();
     renderHome(); show('home'); toast('비밀번호를 변경했어요');
   });
 };
@@ -366,15 +367,18 @@ $('loginForm').onsubmit = e => {
   busy($('loginForm').querySelector('button'), $('loginMsg'), async () => {
     user = { name: $('name').value.trim(), pw: $('pw').value.trim() };
     await loadHome();
-    sessionStorage.setItem(KEEP, JSON.stringify(user));
   });
 };
 
-if (sessionStorage.getItem(KEEP)) {
-  user = JSON.parse(sessionStorage.getItem(KEEP));
-  const b = $('loginForm').querySelector('button');
-  busy(b, $('loginMsg'), loadHome).then(() => { if ($('home').hidden) sessionStorage.removeItem(KEEP); });
-}
+// 새로고침: 저장해 둔 홈 화면을 바로 보여 주고, 최신 정보는 뒤에서 받아와 바꿔 끼움
+const saved = JSON.parse(sessionStorage.getItem(KEEP) || 'null');
+if (saved?.me) {
+  ({ user, me } = saved); renderHome(); show('home');
+  call({ action: 'login', ...user }).then(d => { me = d; save(); if (!$('home').hidden) renderHome(); }).catch(e => {
+    if (e.message === 'Failed to fetch') return; // 연결 문제면 로그인 유지
+    sessionStorage.removeItem(KEEP); show('login'); $('loginMsg').textContent = e.message;
+  });
+} else sessionStorage.removeItem(KEEP);
 
 $('quit').onclick = () => { if (confirm('퀴즈를 그만둘까요? 푼 내용은 저장되지 않아요.')) { clearTimeout(advancing); renderHome(); show('home'); } };
 
