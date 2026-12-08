@@ -290,6 +290,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;',
 const isOX = q => q.options.length === 2 && q.options[0] === 'O' && q.options[1] === 'X';
 const keysOf = q => isOX(q) ? ['O', 'X'] : ['A', 'B', 'C', 'D'];
 let user, me, questions, answers, cur = 0, advancing;
+// 새로고침해도 로그인 유지: 탭을 닫으면 지워지는 sessionStorage 사용. 사내용·외부용이 같은 도메인이라 경로별로 키를 나눔
+const KEEP = 'login:' + location.pathname;
 
 async function call(body) {
   // text/plain: Apps Script가 CORS 사전요청을 처리하지 못해서
@@ -342,7 +344,7 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
   if (b.dataset.go === 'pwPage') { $('pwForm').reset(); $('pwMsg').textContent = ''; }
   show(b.dataset.go);
 });
-$('logout').onclick = () => location.reload();
+$('logout').onclick = () => { sessionStorage.removeItem(KEEP); location.reload(); };
 
 $('startBtn').onclick = () => busy($('startBtn'), $('homeMsg'), async () => {
   questions = (await call({ action: 'start', ...user })).questions; answers = []; cur = 0;
@@ -354,7 +356,7 @@ $('pwForm').onsubmit = e => {
   if ($('pwNew').value.trim() !== $('pwNew2').value.trim()) { $('pwMsg').textContent = '새 비밀번호가 서로 달라요.'; return; }
   busy($('pwForm').querySelector('button'), $('pwMsg'), async () => {
     await call({ action: 'changePw', name: user.name, pw: $('pwCur').value.trim(), newPw: $('pwNew').value.trim() });
-    user.pw = $('pwNew').value.trim(); me.defaultPw = false;
+    user.pw = $('pwNew').value.trim(); me.defaultPw = false; sessionStorage.setItem(KEEP, JSON.stringify(user));
     renderHome(); show('home'); toast('비밀번호를 변경했어요');
   });
 };
@@ -364,8 +366,15 @@ $('loginForm').onsubmit = e => {
   busy($('loginForm').querySelector('button'), $('loginMsg'), async () => {
     user = { name: $('name').value.trim(), pw: $('pw').value.trim() };
     await loadHome();
+    sessionStorage.setItem(KEEP, JSON.stringify(user));
   });
 };
+
+if (sessionStorage.getItem(KEEP)) {
+  user = JSON.parse(sessionStorage.getItem(KEEP));
+  const b = $('loginForm').querySelector('button');
+  busy(b, $('loginMsg'), loadHome).then(() => { if ($('home').hidden) sessionStorage.removeItem(KEEP); });
+}
 
 $('quit').onclick = () => { if (confirm('퀴즈를 그만둘까요? 푼 내용은 저장되지 않아요.')) { clearTimeout(advancing); renderHome(); show('home'); } };
 
