@@ -81,6 +81,11 @@
   .card p { margin: 0; font-size: 16px; opacity: .9; }
   .card .status { display: inline-block; margin: 16px 0 22px; padding: 4px 10px; border-radius: 4px; background: rgba(255,255,255,.16); font-size: 14px; font-weight: 600; }
   .card .msg { color: #fff; }
+  .rounds { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 22px; }
+  .chip { min-width: 52px; min-height: 40px; padding: 6px 12px; font: inherit; font-size: 15px; font-weight: 600; color: #fff; background: transparent; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; cursor: pointer; }
+  .chip:hover { background: rgba(255,255,255,.12); }
+  .chip.on { color: var(--ac); background: #fff; border-color: #fff; }
+  .chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
   .btn.white { color: var(--ac); background: #fff; box-shadow: none; }
   .btn.white:hover { background: #EEF3FC; }
   .btn.white:disabled { color: rgba(255,255,255,.7); background: rgba(255,255,255,.2); }
@@ -213,6 +218,7 @@
     <div class="callout" id="pwWarn" hidden>초기 비밀번호를 쓰고 있어요.<button class="link" type="button" data-go="pwPage">변경하기</button></div>
     <div class="card">
       <small>외부 협력사 안전 퀴즈</small>
+      <div class="rounds" id="rounds" role="group" aria-label="회차 선택"></div>
       <h2 id="uTitle"></h2>
       <p id="uInfo"></p>
       <div class="status" id="uStatus"></div>
@@ -289,7 +295,7 @@ const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const isOX = q => q.options.length === 2 && q.options[0] === 'O' && q.options[1] === 'X';
 const keysOf = q => isOX(q) ? ['O', 'X'] : ['A', 'B', 'C', 'D'];
-let user, me, questions, answers, cur = 0, advancing;
+let user, me, questions, answers, cur = 0, advancing, sel, quizRound;
 // 새로고침해도 로그인 유지: 탭을 닫으면 지워지는 sessionStorage 사용. 사내용·외부용이 같은 도메인이라 경로별로 키를 나눔
 const KEEP = 'login:' + location.pathname;
 
@@ -318,16 +324,23 @@ const save = () => sessionStorage.setItem(KEEP, JSON.stringify({ user, me }));
 async function loadHome() { me = await call({ action: 'login', ...user }); save(); renderHome(); show('home'); }
 
 function renderHome() {
-  const mine = me.history.filter(h => String(h.round) === String(me.round));
+  // 예전 서버(회차 목록 없음)는 현재회차 하나만
+  const rounds = me.rounds || (me.total ? [{ round: me.round, total: me.total }] : []);
+  const passed = r => me.history.some(h => String(h.round) === String(r) && h.pass);
+  if (!rounds.some(r => String(r.round) === String(sel))) sel = (rounds.find(r => !passed(r.round)) || rounds[0] || {}).round;
+  const pick = rounds.find(r => String(r.round) === String(sel)) || { total: 0 };
+  $('rounds').innerHTML = rounds.map(r => `<button type="button" class="chip ${String(r.round) === String(sel) ? 'on' : ''}" data-r="${esc(r.round)}" aria-pressed="${String(r.round) === String(sel)}">${esc(r.round)}회${passed(r.round) ? ' ✓' : ''}</button>`).join('');
+  $('rounds').querySelectorAll('.chip').forEach(b => b.onclick = () => { sel = b.dataset.r; renderHome(); });
+  const mine = me.history.filter(h => String(h.round) === String(sel));
   const best = mine.length ? Math.max(...mine.map(h => h.score)) : null;
   $('hName').textContent = `${me.name}님, 안녕하세요`;
   $('hDept').textContent = me.dept || '';
   $('pwWarn').hidden = !me.defaultPw;
-  $('uTitle').textContent = `제${me.round}회차`;
-  $('uInfo').textContent = me.total ? `${me.total}문항 · ${me.passScore}점 이상 합격` : '지금은 진행 중인 퀴즈가 없어요';
+  $('uTitle').textContent = sel === undefined ? '' : `제${sel}회차`;
+  $('uInfo').textContent = pick.total ? `${pick.total}문항 · ${me.passScore}점 이상 합격` : '지금은 진행 중인 퀴즈가 없어요';
   $('uStatus').textContent = best === null ? '아직 응시하지 않았어요' : mine.some(h => h.pass) ? `합격 완료 · 최고 ${best}점` : `최고 ${best}점 · 다시 도전해 보세요`;
   $('startBtn').textContent = best === null ? '응시하기' : '다시 응시하기';
-  $('startBtn').disabled = !me.total;
+  $('startBtn').disabled = !pick.total;
   $('hCount').textContent = me.history.length ? `지금까지 ${me.history.length}번 응시했어요` : '아직 기록이 없어요';
   $('homeMsg').textContent = '';
 }
@@ -348,7 +361,8 @@ document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => {
 $('logout').onclick = () => { sessionStorage.removeItem(KEEP); location.reload(); };
 
 $('startBtn').onclick = () => busy($('startBtn'), $('homeMsg'), async () => {
-  questions = (await call({ action: 'start', ...user })).questions; answers = []; cur = 0;
+  quizRound = sel;
+  questions = (await call({ action: 'start', ...user, round: quizRound })).questions; answers = []; cur = 0;
   show('quiz'); render();
 });
 
@@ -422,7 +436,7 @@ function next() {
   if (missing >= 0) { cur = missing; render(); $('quizMsg').textContent = `${missing + 1}번 문제에 답해 주세요.`; return; }
   if (!confirm('답안을 제출할까요? 제출 후에는 수정할 수 없어요.')) return;
   busy($('next'), $('quizMsg'), async () => {
-    renderResult(await call({ action: 'submit', ...user, answers: questions.map((_, i) => answers[i]) }));
+    renderResult(await call({ action: 'submit', ...user, round: quizRound, answers: questions.map((_, i) => answers[i]) }));
   });
 }
 
