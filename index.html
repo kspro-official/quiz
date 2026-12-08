@@ -86,11 +86,12 @@
   .card p { margin: 0; font-size: 16px; opacity: .9; }
   .card .status { display: inline-block; margin: 16px 0 22px; padding: 4px 10px; border-radius: 4px; background: rgba(255,255,255,.16); font-size: 14px; font-weight: 600; }
   .card .msg { color: #fff; }
-  .rounds { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 22px; }
-  .chip { min-width: 52px; min-height: 40px; padding: 6px 12px; font: inherit; font-size: 15px; font-weight: 600; color: #fff; background: transparent; border: 1px solid rgba(255,255,255,.35); border-radius: 4px; cursor: pointer; }
-  .chip:hover { background: rgba(255,255,255,.12); }
-  .chip.on { color: var(--ac); background: #fff; border-color: #fff; }
-  .chip:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .round-pick { display: block; width: 100%; margin: 12px 0 22px; padding: 12px 44px 12px 14px; font: inherit; font-size: 18px; font-weight: 700; color: #fff; cursor: pointer;
+    background: rgba(255,255,255,.12) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' fill='none' stroke='%23fff' stroke-width='2'%3E%3Cpath d='M5 8l5 5 5-5'/%3E%3C/svg%3E") no-repeat right 14px center;
+    border: 1px solid rgba(255,255,255,.35); border-radius: 4px; appearance: none; -webkit-appearance: none; }
+  .round-pick:hover { background-color: rgba(255,255,255,.2); }
+  .round-pick:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .round-pick option { color: var(--ink); background: #fff; font-weight: 400; }
   .btn.white { color: var(--ac); background: #fff; box-shadow: none; }
   .btn.white:hover { background: #EEF3FC; }
   .btn.white:disabled { color: rgba(255,255,255,.7); background: rgba(255,255,255,.2); }
@@ -225,8 +226,7 @@
     <div class="callout" id="pwWarn" hidden>초기 비밀번호를 쓰고 있어요.<button class="link" type="button" data-go="pwPage">변경하기</button></div>
     <div class="card">
       <small>안전 퀴즈</small>
-      <div class="rounds" id="rounds" role="group" aria-label="회차 선택"></div>
-      <h2 id="uTitle"></h2>
+      <select class="round-pick" id="rounds" aria-label="회차 선택"></select>
       <p id="uInfo"></p>
       <div class="status" id="uStatus"></div>
       <p class="msg" id="homeMsg" role="alert"></p>
@@ -355,14 +355,15 @@ function renderHome() {
   const passed = r => me.history.some(h => String(h.round) === String(r) && h.pass);
   if (!rounds.some(r => String(r.round) === String(sel))) sel = (rounds.find(r => !passed(r.round)) || rounds[0] || {}).round;
   const pick = rounds.find(r => String(r.round) === String(sel)) || { total: 0 };
-  $('rounds').innerHTML = rounds.map(r => `<button type="button" class="chip ${String(r.round) === String(sel) ? 'on' : ''}" data-r="${esc(r.round)}" aria-pressed="${String(r.round) === String(sel)}">${esc(r.round)}회${passed(r.round) ? ' ✓' : ''}</button>`).join('');
-  $('rounds').querySelectorAll('.chip').forEach(b => b.onclick = () => { sel = b.dataset.r; renderHome(); });
+  $('rounds').innerHTML = rounds.map(r => `<option value="${esc(r.round)}">제${esc(r.round)}회차${passed(r.round) ? ' ✓ 합격' : ''}</option>`).join('');
+  $('rounds').value = sel ?? '';
+  $('rounds').hidden = !rounds.length;
+  $('rounds').onchange = () => { sel = $('rounds').value; renderHome(); };
   const mine = me.history.filter(h => String(h.round) === String(sel));
   const best = mine.length ? Math.max(...mine.map(h => h.score)) : null;
   $('hName').textContent = `${me.name}님, 안녕하세요`;
   $('hDept').textContent = me.dept || '';
   $('pwWarn').hidden = !me.defaultPw;
-  $('uTitle').textContent = sel === undefined ? '' : `제${sel}회차`;
   $('uInfo').textContent = pick.total ? `${pick.total}문항 · ${me.passScore}점 이상 합격` : '지금은 진행 중인 퀴즈가 없어요';
   $('uStatus').textContent = best === null ? '아직 응시하지 않았어요' : mine.some(h => h.pass) ? `합격 완료 · 최고 ${best}점` : `최고 ${best}점 · 다시 도전해 보세요`;
   $('startBtn').textContent = best === null ? '응시하기' : '다시 응시하기';
